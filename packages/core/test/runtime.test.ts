@@ -34,6 +34,20 @@ describe("createRuntime", () => {
     );
   });
 
+  it("accepts an explicitly expected chain ID", async () => {
+    mockChainId(10143);
+    await expect(
+      createRuntime({ rpcUrl: "http://rpc.test", expectedChainId: 10143 }),
+    ).resolves.toMatchObject({ rpcUrl: "http://rpc.test" });
+  });
+
+  it("rejects a chain ID other than the explicitly expected one", async () => {
+    mockChainId(143);
+    await expect(
+      createRuntime({ rpcUrl: "http://rpc.test", expectedChainId: 10143 }),
+    ).rejects.toThrow("requires Monad chain ID 10143; RPC reported 143");
+  });
+
   it("applies the default endpoint when no argument is given", async () => {
     mockChainId(143);
     process.env.MOSS_RPC_URL = "http://configured.test";

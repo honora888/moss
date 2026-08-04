@@ -47,14 +47,22 @@ export interface MossRuntime {
   client: PublicClient;
 }
 
-/** Creates a Monad mainnet runtime and rejects an RPC reporting any other chain. */
-export async function createRuntime(opts: { rpcUrl?: string } = {}): Promise<MossRuntime> {
+export interface CreateRuntimeOptions {
+  rpcUrl?: string;
+  expectedChainId?: number;
+}
+
+/** Creates a Monad runtime and rejects an RPC reporting an unexpected chain. */
+export async function createRuntime(opts: CreateRuntimeOptions = {}): Promise<MossRuntime> {
   const rpcUrl = opts.rpcUrl ?? defaultRpcUrl();
+  const expectedChainId = opts.expectedChainId ?? MONAD_CHAIN_ID;
   const client = createPublicClient({ transport: http(rpcUrl) });
   const chainId = await client.getChainId();
-  if (chainId !== MONAD_CHAIN_ID) {
+  if (chainId !== expectedChainId) {
     throw new Error(
-      `Moss requires Monad mainnet chain ID ${MONAD_CHAIN_ID}; RPC reported ${chainId}`,
+      expectedChainId === MONAD_CHAIN_ID
+        ? `Moss requires Monad mainnet chain ID ${MONAD_CHAIN_ID}; RPC reported ${chainId}`
+        : `Moss requires Monad chain ID ${expectedChainId}; RPC reported ${chainId}`,
     );
   }
   return { rpcUrl, client };

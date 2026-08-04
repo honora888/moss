@@ -31,7 +31,13 @@ export {
   Registry,
   type Stub,
 } from "./registry.js";
-export { createRuntime, defaultRpcUrl, MONAD_CHAIN_ID, type MossRuntime } from "./runtime.js";
+export {
+  type CreateRuntimeOptions,
+  createRuntime,
+  defaultRpcUrl,
+  MONAD_CHAIN_ID,
+  type MossRuntime,
+} from "./runtime.js";
 export {
   Address,
   BasisPoints,
